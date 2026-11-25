@@ -44,28 +44,28 @@ GOTO :ParseParams
     if [%1]==[/h] goto help
     if [%1]==[/help] goto help
 
-    IF "%~1"=="/ul" (
+    IF /i "%~1"=="/ul" (
         SET usbLetter=%2
         goto reParseParams2
     )
-    IF "%~1"=="/f" (
+    IF /i "%~1"=="/f" (
         SET format=%~2
         goto reParseParams2
     )
-    IF "%~1"=="/if" (
+    IF /i "%~1"=="/if" (
         SET "inFile=%~f2"
         goto reParseParams2
     )
     
-    IF "%~1"=="/mount" (
+    IF /i "%~1"=="/mount" (
         SET mode=%MODE_MOUNT%
         goto reParseParams
     )
-    IF "%~1"=="/extract" (
+    IF /i "%~1"=="/extract" (
         SET mode=%MODE_EXTRACT%
         goto reParseParams
     )
-    IF "%~1"=="/source" (
+    IF /i "%~1"=="/source" (
         SET mode=%MODE_SOURCE%
         goto reParseParams
     )
@@ -74,12 +74,12 @@ GOTO :ParseParams
         goto reParseParams
     )
 
-    IF "%~1"=="/v" (
+    IF /i "%~1"=="/v" (
         SET /a verbose=1
         goto reParseParams
-    )
-    IF "%~1"=="/h" (
-        goto help
+    ) else (
+        echo [e] Invalid param  "%~1"^^!
+        goto usage
     )
     
     :reParseParams2

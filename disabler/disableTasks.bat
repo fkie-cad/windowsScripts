@@ -283,7 +283,8 @@ setlocal
     echo /v: More verbose.
     echo /h: Print this.
     echo.
-    echo Defaults to check all targets.
+    echo Defaults to CHECK all targets.
+    echo Some may require "NT AUTHORITY\SYSTEM" to be disabled.
     
     exit /B 0
     

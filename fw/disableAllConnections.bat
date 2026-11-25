@@ -65,6 +65,15 @@ GOTO :ParseParams
 
 :main
 
+    if %verbose% EQU 1 (
+        echo allow inbound: %aob%
+        echo allow outbound: %aob%
+        echo notify on listen: %nol%
+        echo allow unicast response to multicast: %aur%
+        echo log file name: %lfn%
+        echo keep current rules: %kcr%
+    )
+
     :: block inbound connections
     set fwp=
     if %aib% EQU 1 (
@@ -79,9 +88,11 @@ GOTO :ParseParams
     ) else (
         set "fwp=%fwp%,blockoutbound"
     )
+    echo setting inbound and outbound policy
     netsh advfirewall set allprofiles firewallpolicy %fwp%
     
     :: Windows does not notify the user whenever a program or service starts listening for inbound connections.
+    echo setting notification on listen rule
     if %nol% EQU 1 (
         netsh advfirewall set allprofiles settings inboundusernotification enable
     ) else (
@@ -89,6 +100,7 @@ GOTO :ParseParams
     )
     
     :: Disable unicast responses to multi-cast traffic.
+    echo setting unicast response to smulticast rule
     if %aur% EQU 1 (
         netsh advfirewall set allprofiles settings unicastresponsetomulticast enable
     ) else (
@@ -97,10 +109,12 @@ GOTO :ParseParams
     
     :: default log path
     if ["%lfn%"] NEQ [""] (
+        echo setting log file name
         netsh advfirewall set allprofiles logging filename "%lfn%"
     )
 
     :: delete all existing rules
+    :: echos on its own
     if %kcr% EQU 0 (
         netsh advfirewall firewall delete rule name=all
     )

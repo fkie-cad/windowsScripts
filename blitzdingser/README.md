@@ -18,6 +18,8 @@ Defender holds open file handles to most files and you get Access Denied errors.
 They can't be deleted without stopping Defender itself first.
 So Defender has to be disabled first.
 
+**Currently it worked in 10.0.26100.6584.**
+But in the mean time it didn't.
 
 ### Usage
 ```bash
@@ -51,8 +53,6 @@ $ blitzDingsDefender.bat
 - If not already automatically enabled, manually enable "Real Time Protection" in Windows Security > Virus & Thread Protection > Virus & Thread Protection Settings > Manage Settings
 - Reboot
 
-Currently it worked in 10.0.26100.6584.
-But in the mean time it didn't.
 
 If the above doesn't work or just to be sure:
 

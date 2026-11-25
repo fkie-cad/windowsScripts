@@ -91,31 +91,72 @@ GOTO :ParseParams
     
     echo [*] Running system task ...
     
+    rem --- absolute paths: a SYSTEM task starts in C:\Windows\System32 ---
+    set "LOG=%TEMP%\systemtask.log"
+    set "RCFILE=%TEMP%\systemtask.rc"
+    set "RUNNER=%TEMP%\systemtask_runner.cmd"
+    set "payload="
+    set "generated="
+
     if %mode% EQU %MODE_CMD% (
-        set "RC=%TEMP%\system.cmd"
-        > "!RC!" echo !cmd!
+        set "payload=%TEMP%\systemtask_payload.cmd"
+        set "generated=1"
+        >  "!payload!" echo @echo off
+        >> "!payload!" echo !cmd!
     ) else if %mode% EQU %MODE_BATCH% (
         if not exist "%batch%" (
             echo [e] File does not exist^^!
             endlocal
             exit /b 1
         )
-    
-        set "RC=%batch%"
+        for %%F in ("%batch%") do set "payload=%%~fF"
     )
-    REM echo %cmd% > "%RC%"
-    type %RC%
-    
-    schtasks /create /f /tn UrgentTask /ru SYSTEM /rl HIGHEST /sc once /st 00:00 /tr "cmd /c \"!RC!\"" >nul || (echo [e] schtasks create failed & del "!RC!" 2>nul & exit /b 1)
-    schtasks /run /tn UrgentTask
-    ping -n 3 127.0.0.1 >nul
+
+    del "%LOG%" "%RCFILE%" >nul 2>&1
+
+    rem --- wrapper: captures stdout+stderr and the real exit code ---
+    >  "%RUNNER%" echo @echo off
+    >> "%RUNNER%" echo call "!payload!" 1^>"%LOG%" 2^>^&1
+    >> "%RUNNER%" echo ^>"%RCFILE%" echo %%errorlevel%%
+
+    if %verbose% EQU 1 type "!payload!"
+
+    schtasks /create /f /tn UrgentTask /ru SYSTEM /rl HIGHEST /sc once /st 00:00 /tr "cmd /c \"%RUNNER%\"" >nul || (
+        echo [e] schtasks create failed
+        endlocal
+        exit /b 1
+    )
+    schtasks /run /tn UrgentTask >nul
+
+    rem --- wait for completion instead of a blind 2 s ---
+    set /a waited=0
+    :waitDone
+        if exist "%RCFILE%" goto taskDone
+        ping -n 2 127.0.0.1 >nul
+        set /a waited+=1
+        if !waited! LSS 30 goto waitDone
+        echo [e] timed out waiting for UrgentTask
+    :taskDone
+
     schtasks /delete /f /tn UrgentTask >nul
-    
-    if %mode% EQU %MODE_CMD% (
-        del "!RC!" >nul 2>&1
+
+    set "taskrc=?"
+    if exist "%RCFILE%" set /p taskrc=<"%RCFILE%"
+    echo [*] payload exit code: !taskrc!
+    if exist "%LOG%" (
+        echo ---- output ----------------------------------
+        type "%LOG%"
+        echo ----------------------------------------------
+    ) else (
+        echo [e] no output file - the payload never started
     )
-    
-    exit /b %errorlevel%
+
+    del "%RUNNER%" "%RCFILE%" >nul 2>&1
+    if defined generated del "!payload!" >nul 2>&1
+
+    set /a final=1
+    if not "!taskrc!"=="?" set /a final=!taskrc!
+    endlocal & exit /b %final%
 
 
 :usage

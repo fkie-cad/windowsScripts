@@ -129,11 +129,9 @@ GOTO :ParseParams
 
     if %action% EQU %ACTION_DISABLE% (
         if ["%name%"] NEQ [""] (
-            echo disabling %name%
             call :disableTask "%name%"
         ) else (
             for /d %%i in %names% do (
-                echo disabling %%~i
                 call :disableTask "%%~i"
                 echo.
                 echo.
@@ -141,11 +139,9 @@ GOTO :ParseParams
         )
     ) else if %action% EQU %ACTION_ENABLE% (
         if ["%name%"] NEQ [""] (
-            echo enabling %name%
             call :enableTask "%name%"
         ) else (
             for /d %%i in %names% do (
-                echo enabling %%i
                 call :enableTask "%%i"
                 echo.
                 echo.
@@ -153,11 +149,9 @@ GOTO :ParseParams
         )
     ) else if %action% EQU %ACTION_DELETE% (
         if ["%name%"] NEQ [""] (
-            echo deleting %name%
             call :deleteTask "%name%"
         ) else (
             for /d %%i in %names% do (
-                echo deleting %%i
                 call :deleteTask "%%i"
                 echo.
                 echo.
@@ -165,11 +159,9 @@ GOTO :ParseParams
         )
     ) else if %action% EQU %ACTION_CHECK% (
         if ["%name%"] NEQ [""] (
-            echo checking %name%
             call :checkTask "%name%"
         ) else (
             for /d %%i in %names% do (
-                echo checking %%i
                 call :checkTask "%%i"
                 echo.
                 echo.
@@ -193,7 +185,9 @@ setlocal
     echo disableTask
     echo   name: %name%
 
+    echo   ending
     schtasks /End /TN "%name%"
+    echo   disabling
     schtasks /Change /TN "%name%" /Disable
     
     endlocal
@@ -204,7 +198,12 @@ setlocal
 setlocal
     set "name=%~1"
 
+    echo enableTask
+    echo   name: %name%
+    
+    echo   enabling
     schtasks /Change /TN "%name%" /Enable
+    echo   running
     schtasks /Run /TN "%name%"
 
     endlocal
@@ -215,7 +214,12 @@ setlocal
 setlocal
     set "name=%~1"
 
+    echo deleteTask
+    echo   name: %name%
+
+    echo   ending
     schtasks /End /TN "%name%"
+    echo   deleting
     schtasks /Delete /TN "%name%" /f
 
     endlocal
@@ -225,6 +229,9 @@ setlocal
 :checkTask
 setlocal
     set "name=%~1"
+    
+    echo checkTask
+    echo   name: %name%
     
     schtasks /Query /TN "%name%"
 
@@ -264,11 +271,12 @@ setlocal
     echo     MapsUpdateTask : This task checks for updates to maps which you have downloaded for offline use. Disabling this task will prevent Windows from notifying you of updated maps.
     echo \Microsoft\Windows\User Profile Service\HiveUploadTask : This task will automatically upload a roaming user profile's registry hive to its network location.
     echo \Microsoft\Windows\Windows Error Reporting\QueueReporting : Windows Error Reporting task to process queued reports.
+    exho \Microsoft\Windows\UsageAndQualityInsights\UsageAndQualityInsights-MaintenanceTask : Maintenance Task for usage and quality insights. (nt authority\system)
     echo \Microsoft\Windows\WindowsAI\Recall\
     echo     InitialConfiguration : ??
-    echo     PolicyConfiguration : ??
+    echo     PolicyConfiguration : ?? (nt authority\system)
     echo \Microsoft\Windows\WindowsAI\Settings\
-    echo     InitialConfiguration: ??
+    echo     InitialConfiguration: ?? (nt authority\system)
     echo.
     echo Actions:
     echo /c : Check the task(s).

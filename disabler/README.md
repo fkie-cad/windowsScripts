@@ -189,6 +189,9 @@ The default targets can be listed with `/h`.
 
 Disabling a task will also stop it.
 
+Defaults to CHECK all targets.
+
+Some tasks may require "NT AUTHORITY\SYSTEM" to be disabled.
 
 
 ## disableTelemetry

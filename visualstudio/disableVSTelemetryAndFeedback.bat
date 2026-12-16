@@ -7,6 +7,9 @@ fltmc >nul 2>&1 || (
     exit /b -1
 )
 
+:: developer command prompt (VsDevCmd.bat / vctip.exe)
+setx VSCMD_SKIP_SENDTELEMETRY 1 /M
+:: reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v VSCMD_SKIP_SENDTELEMETRY /t REG_DWORD /d 1
 
 set "VS_POLICIES_KEY=HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\VisualStudio"
 set "VS_POLICIES_FEEDBACK_KEY=%VS_POLICIES_KEY%\Feedback"

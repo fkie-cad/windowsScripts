@@ -16,6 +16,7 @@ Last updated: 01.07.2026
 - [disableVSServices](#disablevsservices)
 - [disableVSTasks](#disablevstasks)
 - [disableVSTelemetryAndFeedback](#disablevstelemetryandfeedback)
+- [install-vs-wdk](#install-vs-wdk)
 
 
 
@@ -200,4 +201,62 @@ Mostly just copy-and-pasted from somewhere else.
 
 ```bash
 $ disableVSTelemetryAndFeedback.bat
+```
+
+
+## install-vs-wdk
+VisualStudio / BuildTools / WDK
+
+Automatically installs a VisualStudio, BuildTools, WDK combination using a config file of installed components.
+The installation is done online on the fly. 
+The other option is to layout/download the installation files on the host machine, copy them to the target machine and do an offline installation there.
+
+The config file can be provided as an argument or is tried to be automatically created if a visual studio or build tools installation is found on the machine.
+
+
+
+```bash
+$ install-bt-vs-wdk.cmd online -vs <vs_xxx.exe> [-product <p>] [-config <file.vsconfig>]
+$                       [-wdk <wdksetup.exe>] [-vsix <WDK.vsix>]
+$ install-bt-vs-wdk.cmd layout -vs <vs_xxx.exe> -out <dir> [-product <p>] [-config <file.vsconfig>]
+                        [-lang en-US] [-wdk <wdksetup.exe>] [-vsix <WDK.vsix>]
+$ install-bt-vs-wdk.cmd offline [-layout <dir>] [-product <p>]
+```
+Options:
+Mode:
+- online: do an online installation by downloading and installing the files
+- layout: just download the installation files into a layout dir
+- offline: use the layout dir to issue an offline installation
+
+Params:
+- -vs: the vs_buildTools.exe or vs_xxx.exe to use.
+- -product: specific product: `buildtools | community | professional | enterprise`
+   Without `-product` its value is taken from the bootstrapper name (`vs_<p>.exe`).
+- -config: Configuration file for (speficied) product. 
+- -wdk: path to the `wdksetup.exe`, if needed.
+- -vsix: path to `WDK.vsix` file, if needed. (deprecated)
+- -lang: the installation language
+- -out: the target directory for the layout mode
+- -layout: `offline` installation path to the directory filled by the `layout` step
+
+### Remarks
+`-vsix` is only for older WDK/VS combinations (e.g. VS 2022 + WDK VSIX). 
+With VS 2026 use the WDK component in the config instead.
+
+Without `-config` the selection of a installed instance of that product is exported.
+If none is found, the command fails.
+
+### Examples
+```
+:: layout build tools with wdk
+install-vs-wdk.cmd layout -vs vs_BuildTools.exe -out C:\vsoff -wdk wdksetup.exe
+
+:: layout community vs into the same folder
+install-vs-wdk.cmd layout -vs vs_Community.exe  -out C:\vsoff
+
+:: on the airgapped machine (installs everything it finds, then the WDK)
+$ C:\vsoff\install-vs-wdk.cmd offline
+
+:: or install just one product
+$ C:\vsoff\install-vs-wdk.cmd offline -product buildtools
 ```

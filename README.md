@@ -623,7 +623,22 @@ $ iterate.bat [/d path] [/c command] [/a1 args1] [/a2 args2] [/r] [/s] [/v]
 ## killProcess
 Kill a process by name or pid.
 
-### Usage
+The bat version is deprectated, because `wmic` is turned off by default in Windows 11.
+
+### Usage (ps1)
+```b
+ps> .\killProcess.ps1 [-Id <pid>] [-Name <name>] [-Check] [-Kill] [-Delete]
+```
+Options:
+- -Id: Process id. 
+- -Name: Process name.
+- -Check: Check `<name>` in tasklist to get its pid.
+- -Kill: Kill provided `<pid>` or `<name>`. 
+- -Delete: Delete and kill the target `<name>`.
+- -WhatIf / -Confirm: dry run
+- -Verbose: Verbose output
+
+### Usage (bat)
 ```bash
 $ killProcess.bat [/p <pid>] [/n <name>] [/c] [/k] [/d] [/h]
 ```

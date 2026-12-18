@@ -24,7 +24,7 @@ set /a verbose=0
 
 set result=
 
-if [%1]==[] goto main
+if ["%~1"]==[""] goto main
 
 GOTO :ParseParams
 :ParseParams
@@ -35,38 +35,39 @@ GOTO :ParseParams
 
     IF /i "%~1"=="/c" (
         SET /a chk=1
-        goto reParseParams
+        goto skip1Param
     )
     IF /i "%~1"=="/d" (
         SET /a dlt=1
-        goto reParseParams
+        goto skip1Param
     )
     IF /i "%~1"=="/k" (
         SET /a kll=1
-        goto reParseParams
+        goto skip1Param
     )
     IF /i "%~1"=="/p" (
+        if "%~2"=="" goto usage
         SET /a pid=%2
-        SHIFT
-        goto reParseParams
+        goto skip2Params
     )
     IF /i "%~1"=="/n" (
+        if "%~2"=="" goto usage
         SET target=%~2
-        SHIFT
-        goto reParseParams
+        goto skip2Params
     )
     IF /i "%~1"=="/v" (
         SET /a verbose=1
-        goto reParseParams
+        goto skip1Param
     ) ELSE (
         echo Unknown option : "%~1"
+        goto usage
     )
     
-    :shiftReParseParams
+    :skip2Params
         SHIFT
-    :reParseParams
+    :skip1Param
         SHIFT
-    if [%1]==[] goto main
+    if ["%~1"]==[""] goto main
 
 GOTO :ParseParams
 
